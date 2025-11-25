@@ -1,0 +1,34 @@
+<div class="p-6">
+    <div class="mb-6 flex flex-col sm:flex-row justify-between sm:items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Incentive Wallet History</h1>
+            <p class="text-gray-600 mt-1">Detailed log of your commissions and withdrawals.</p>
+        </div>
+        <a routerLink="/officer/dashboard" class="text-sm font-semibold text-rose-600 hover:text-rose-800 mt-2 sm:mt-0">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-md">
+        <div class="p-5 space-y-4">
+            @if (incentiveTransactions().length > 0) {
+                @for (txn of incentiveTransactions(); track txn.id) {
+                <div class="flex justify-between items-center border-b pb-3">
+                    <div>
+                    <p class="font-semibold text-gray-800">{{ txn.description }}</p>
+                    <p class="text-xs text-gray-500">{{ txn.date }}</p>
+                    </div>
+                    <div class="text-right">
+                    <p [class]="'font-bold ' + getTransactionColor(txn.type)">
+                        {{ getTransactionSymbol(txn.type) }} ₹{{ txn.amount.toFixed(2) }}
+                    </p>
+                    <p class="text-xs text-gray-500">{{ txn.type }}</p>
+                    </div>
+                </div>
+                }
+            } @else {
+                <p class="text-center text-gray-500 py-12">No incentive transactions found.</p>
+            }
+        </div>
+    </div>
+</div>

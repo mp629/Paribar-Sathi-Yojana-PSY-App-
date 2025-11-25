@@ -1,0 +1,80 @@
+<div class="p-6 relative">
+      @if (notification(); as notif) {
+        <div [class]="'fixed top-20 right-6 p-4 rounded-lg shadow-lg text-white z-50 transition-transform ' + (notif.type === 'success' ? 'bg-green-500' : 'bg-red-500')" role="alert">
+          {{ notif.message }}
+        </div>
+      }
+
+      <div class="mb-6 flex justify-between items-center">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-800">Create New Officer</h1>
+            <p class="text-gray-600">Fill in the details below to add a new officer to the system.</p>
+          </div>
+          <a routerLink="/admin/dashboard" class="text-sm font-semibold text-rose-600 hover:text-rose-800">
+             &larr; Back to Dashboard
+          </a>
+      </div>
+      
+      <div class="bg-white p-6 rounded-xl shadow-md max-w-4xl mx-auto">
+          <form [formGroup]="officerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                      <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                      <input type="text" id="name" formControlName="name" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500">
+                  </div>
+                   <div>
+                      <label for="state" class="block text-sm font-medium text-gray-700">State</label>
+                      <select id="state" formControlName="state" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500">
+                         <option value="" disabled>Select State</option>
+                         @for(state of states; track state){
+                             <option [value]="state">{{state}}</option>
+                         }
+                      </select>
+                  </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                 <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" id="email" formControlName="email" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Set Password</label>
+                    <input type="password" id="password" formControlName="password" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                      <label for="rank" class="block text-sm font-medium text-gray-700">Initial Rank</label>
+                      <select id="rank" formControlName="rank" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500">
+                         <option [ngValue]="null" disabled>Select Rank</option>
+                         @for(rank of ranks; track rank.rankNumber){
+                             <option [value]="rank.rankNumber">{{rank.name}} (Rank {{rank.rankNumber}})</option>
+                         }
+                      </select>
+                  </div>
+                  <div>
+                      <label for="parentId" class="block text-sm font-medium text-gray-700">Upline Officer (Optional)</label>
+                      <select id="parentId" formControlName="parentId" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500">
+                          <option [ngValue]="null">None (Top Level Officer)</option>
+                          @for(officer of officers; track officer.uid) {
+                              <option [value]="officer.uid">{{officer.name}} ({{officer.id}})</option>
+                          }
+                      </select>
+                  </div>
+              </div>
+
+              <div class="flex justify-end pt-4">
+                  <button type="submit" [disabled]="isLoading()" class="px-8 py-3 bg-rose-600 text-white font-bold rounded-lg shadow-md hover:bg-rose-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors">
+                      @if (isLoading()) {
+                        <span>Creating...</span>
+                      } @else {
+                        <span>Create Officer Account</span>
+                      }
+                  </button>
+              </div>
+          </form>
+      </div>
+</div>

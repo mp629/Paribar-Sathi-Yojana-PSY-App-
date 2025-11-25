@@ -1,0 +1,74 @@
+<div class="p-6 relative">
+    @if (notification(); as notif) {
+        <div [class]="'fixed top-20 right-6 p-4 rounded-lg shadow-lg text-white z-50 ' + (notif.type === 'success' ? 'bg-green-500' : 'bg-red-500')" role="alert">
+            {{ notif.message }}
+        </div>
+    }
+
+    <div class="mb-6 flex flex-col sm:flex-row justify-between sm:items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">File Visit Reports</h1>
+            <p class="text-gray-600 mt-1">Submit reports for your completed field visits.</p>
+        </div>
+        <a routerLink="/officer/dashboard" class="text-sm font-semibold text-rose-600 hover:text-rose-800 mt-2 sm:mt-0">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicant Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visit Date & Time</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @for (visit of visits(); track visit.id) {
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ visit.applicantName }}</div>
+                                <div class="text-xs text-gray-500">App ID: {{ visit.applicationId }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ formatDateTime(visit.visitDateTime) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                <button (click)="openReportModal(visit)" class="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors">
+                                    File Report
+                                </button>
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr>
+                            <td colspan="3" class="px-6 py-12 text-center text-gray-500">No pending visit reports.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- File Report Modal -->
+@if (isModalOpen() && selectedVisit(); as visit) {
+  <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 transition-opacity">
+    <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg m-4">
+      <h3 class="text-xl font-bold text-gray-800 mb-2">File Report for Visit</h3>
+      <p class="text-sm text-gray-600 mb-4">Applicant: <span class="font-semibold">{{ visit.applicantName }}</span> (App ID: {{ visit.applicationId }})</p>
+      
+      <div class="space-y-4">
+        <div>
+          <label for="reportNotes" class="block text-sm font-medium text-gray-700">Visit Findings & Report</label>
+          <textarea id="reportNotes" [(ngModel)]="reportNotes" rows="6" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-rose-500 focus:border-rose-500" placeholder="Enter all the details and findings from your visit here..."></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end space-x-3">
+        <button type="button" (click)="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancel</button>
+        <button type="button" (click)="submitReport()" class="px-4 py-2 bg-rose-600 text-white rounded-md hover:bg-rose-700">Submit Report</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,9 @@
+<div class="p-6">
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Edit User Profile</h1>
+        @if(user(); as u) {
+           <p class="text-gray-600">You are editing the profile for <span class="font-semibold">{{ u.name }} ({{ u.id }})</span>.</p>
+        }
+    </div>
+    <app-profile-form [userId]="userId"></app-profile-form>
+</div>

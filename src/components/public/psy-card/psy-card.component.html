@@ -1,0 +1,79 @@
+<div class="p-6">
+    <div class="mb-6 flex flex-col sm:flex-row justify-between sm:items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">My Digital PSY Card</h1>
+            <p class="text-gray-600 mt-1">Your official digital identity card for the Paribar Sathi Yojana.</p>
+        </div>
+        <a routerLink="/public/dashboard" class="text-sm font-semibold text-rose-600 hover:text-rose-800 mt-2 sm:mt-0">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    @if (user(); as u) {
+        <div class="max-w-2xl mx-auto">
+            <!-- PSY Card Visual Representation - New ATM Style -->
+            <div #psyCard class="font-sans rounded-xl shadow-lg overflow-hidden text-white w-full aspect-[85.6/53.98] bg-gradient-to-br from-pink-500 to-rose-600 flex flex-col justify-between p-6">
+                
+                <!-- Card Header -->
+                <div class="flex justify-between items-start">
+                    <div class="flex items-center space-x-3">
+                        @if (settings().appLogoUrl) {
+                            <img [src]="settings().appLogoUrl" alt="App Logo" class="h-10 w-10 rounded-full bg-white/20 p-1">
+                        } @else {
+                            <svg class="h-10 w-10" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5-10-5-10 5z"/>
+                            </svg>
+                        }
+                        <h1 class="font-bold text-lg">Paribar Sathi Yojana</h1>
+                    </div>
+                    <!-- ATM Chip -->
+                    <div class="w-12 h-9 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-md grid grid-cols-2 gap-px p-1 shadow-inner">
+                        <div class="bg-yellow-600 rounded-sm opacity-50"></div>
+                        <div class="bg-yellow-600 rounded-sm opacity-50"></div>
+                        <div class="bg-yellow-600 col-span-2 h-2 rounded-sm opacity-50"></div>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="text-left">
+                     <p class="text-xs opacity-70 tracking-wider">PSY ID</p>
+                     <p class="font-mono text-xl tracking-widest">{{ u.id }}</p>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="flex justify-between items-end">
+                    <div class="text-sm">
+                        <p class="text-xs opacity-70">Name</p>
+                        <p class="font-semibold tracking-wide uppercase">{{ u.profile?.fullName }}</p>
+                        <p class="text-xs opacity-70 mt-1">Date of Birth</p>
+                        <p class="font-semibold tracking-wide">{{ u.profile?.dateOfBirth | date:'dd/MM/yyyy' }}</p>
+                    </div>
+                    <div class="flex items-end space-x-4">
+                        <div class="text-center">
+                            @if (settings().authorizedSignatureUrl) {
+                                <img [src]="settings().authorizedSignatureUrl" alt="Signature" class="h-8 w-auto mx-auto brightness-0 invert">
+                            }
+                            <p class="border-t border-white/50 text-[10px] text-white/80 px-2 pt-1 mt-1">Auth. Signature</p>
+                        </div>
+                        <div class="text-center">
+                             <canvas #qrCodeCanvas class="bg-white p-1 rounded-md border-2 border-white"></canvas>
+                             <p class="text-[8px] text-white/70 mt-1">Scan for details</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Buttons -->
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                <button (click)="downloadAsPng()" class="flex-1 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Download as PNG
+                </button>
+                <button (click)="downloadAsPdf()" class="flex-1 px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Download as PDF
+                </button>
+            </div>
+        </div>
+    }
+</div>

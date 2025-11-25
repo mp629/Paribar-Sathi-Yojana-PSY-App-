@@ -1,0 +1,98 @@
+<div class="p-4 space-y-6">
+  <!-- Wallets Section -->
+  <div>
+    <h2 class="text-xl font-bold text-gray-800 mb-4 px-2">My Wallets</h2>
+    <div class="flex overflow-x-auto space-x-4 pb-4 snap-x">
+      @for (wallet of walletDetails; track wallet.type) {
+        <div class="snap-start flex-shrink-0 w-4/5 md:w-2/5">
+          <div [class]="'text-white rounded-xl shadow-lg p-5 flex flex-col justify-between h-40 bg-gradient-to-br ' + wallet.gradient">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">{{ wallet.type }}</span>
+                <!-- Heroicon based on wallet type -->
+                @if (wallet.icon === 'wallet') {
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                }
+                @if (wallet.icon === 'gift') {
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>
+                }
+                @if (wallet.icon === 'shield-check') {
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 20.944A12.02 12.02 0 0012 22a12.02 12.02 0 009-1.056c.343-.344.652-.72.923-1.116l-2.877-2.877A9.953 9.953 0 0112 18c-2.757 0-5.192-1.115-7.001-2.922" /></svg>
+                }
+                 @if (wallet.icon === 'currency-dollar') {
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 6v-1m0 1H9.5M12 6h2.5M12 14v1m0-1H9.5M12 14h2.5" /></svg>
+                }
+              </div>
+            </div>
+            <div>
+              <p class="text-sm opacity-80">Balance</p>
+              @if (currentUser(); as user) {
+                <p class="text-3xl font-bold tracking-wider">
+                   {{ wallet.type === 'PSY Coin Wallet' ? '' : '₹' }}{{ user.wallets[wallet.type]?.toFixed(2) }}
+                   @if (wallet.type === 'PSY Coin Wallet') {
+                     <span class="text-xl font-semibold opacity-80"> COINS</span>
+                   }
+                </p>
+              } @else {
+                  <p class="text-3xl font-bold tracking-wider">₹0.00</p>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Services Grid -->
+  <div class="bg-white rounded-xl shadow-md p-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">All Services</h2>
+    <div class="grid grid-cols-4 gap-4 text-center">
+      @for (service of services; track service.name) {
+        <a [routerLink]="service.link || ['/public/dashboard']" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-colors">
+          <div [class]="'w-14 h-14 rounded-full flex items-center justify-center ' + service.bgColor">
+            <!-- Document Icon -->
+            @if (service.icon === 'document-text') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            }
+            <!-- Heart Icon -->
+            @if (service.icon === 'heart') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.5l1.318-1.182a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" /></svg>
+            }
+            <!-- Shopping Cart Icon -->
+             @if (service.icon === 'shopping-cart') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+            }
+            <!-- Gift Icon -->
+            @if (service.icon === 'gift') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>
+            }
+            <!-- Bill Pay Icon -->
+            @if (service.icon === 'receipt-refund') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l-3 3m3-3l3 3m0 0v-1a4 4 0 00-4-4H8m0 0H7a2 2 0 00-2 2v11a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-1" /></svg>
+            }
+            <!-- Education Aid Icon -->
+            @if (service.icon === 'academic-cap') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                </svg>
+            }
+            <!-- Housing Scheme Icon -->
+            @if (service.icon === 'home') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            }
+            <!-- Job Portal Icon -->
+            @if (service.icon === 'briefcase') {
+                <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 2a2 2 0 00-2 2v1H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-2V4a2 2 0 00-2-2h-4zM10 4h4v1h-4V4z" /></svg>
+            }
+             <!-- Identification Icon -->
+            @if (service.icon === 'identification') {
+              <svg xmlns="http://www.w3.org/2000/svg" [class]="'h-7 w-7 ' + service.color" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-4 0h4m-4 0a2 2 0 00-2 2v3a2 2 0 002 2h4a2 2 0 002-2v-3a2 2 0 00-2-2m-4 0h4" /></svg>
+            }
+          </div>
+          <span class="text-xs mt-2 font-medium text-gray-700">{{ service.name }}</span>
+        </a>
+      }
+    </div>
+  </div>
+</div>

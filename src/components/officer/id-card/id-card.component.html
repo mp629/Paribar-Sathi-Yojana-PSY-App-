@@ -1,0 +1,52 @@
+<div class="bg-white p-6 rounded-xl shadow-md">
+    <h2 class="text-xl font-bold text-gray-800 mb-6">Generated ID Card</h2>
+    
+    <!-- ID Card Visual Representation -->
+    <div #idCard class="id-card-container p-5 font-sans text-white relative overflow-hidden rounded-lg shadow-lg">
+        <!-- Header -->
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                 <svg class="h-10 w-10 text-yellow-300" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5-10-5-10 5z"/>
+                </svg>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">PSY</h1>
+                    <p class="text-xs leading-tight opacity-80">Paribar Sathi Yojana</p>
+                </div>
+            </div>
+            <p class="text-xs font-semibold uppercase">Official Govt. ID</p>
+        </div>
+
+        <!-- Body -->
+        <div class="mt-4 flex space-x-4">
+            <img [src]="user().avatarUrl || 'https://i.pravatar.cc/150?u=' + user().id" alt="Officer Photo" class="w-24 h-24 rounded-md border-2 border-white object-cover">
+            
+            <div class="text-sm">
+                <p class="font-bold text-xl leading-tight">{{ user().profile?.fullName }}</p>
+                <p class="font-semibold text-yellow-300">{{ rankName() }}</p>
+                <div class="mt-2 text-xs space-y-1 opacity-90">
+                    <p><span class="font-semibold">ID:</span> {{ user().id }}</p>
+                    <p><span class="font-semibold">Phone:</span> {{ user().profile?.mobile }}</p>
+                    <p><span class="font-semibold">Email:</span> {{ user().profile?.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer with QR Code -->
+        <div class="absolute bottom-4 right-4">
+            <canvas #qrCodeCanvas class="bg-white p-1 rounded-sm"></canvas>
+        </div>
+    </div>
+
+    <!-- Download Buttons -->
+    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+        <button (click)="downloadAsPng()" class="flex-1 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Download as PNG
+        </button>
+        <button (click)="downloadAsPdf()" class="flex-1 px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Download as PDF
+        </button>
+    </div>
+</div>

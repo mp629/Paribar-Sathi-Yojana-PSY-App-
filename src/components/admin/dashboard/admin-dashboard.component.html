@@ -1,0 +1,627 @@
+<div class="p-6 space-y-8">
+    <h1 class="text-3xl font-bold text-gray-800">Admin Control Panel</h1>
+
+    <!-- Branding & Appearance -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Branding & Appearance</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-6">
+            <!-- App Logo Section -->
+            <div class="border-b md:border-b-0 md:border-r pb-6 md:pb-0 md:pr-8">
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Application Logo</h3>
+                <p class="text-xs text-gray-500 mb-4">Appears on the login page.</p>
+                <div class="grid grid-cols-2 gap-4 items-center">
+                    <div>
+                        <input type="file" (change)="onLogoSelected($event)" accept="image/*" #logoUploadInput class="hidden" id="logoUpload">
+                        <button type="button" (click)="logoUploadInput.click()" class="w-full px-4 py-2 bg-gray-200 text-gray-800 text-sm font-semibold rounded-lg hover:bg-gray-300 transition-colors">
+                            Upload Logo
+                        </button>
+                        @if (logoPreview()) {
+                            <button (click)="saveNewLogo()" class="w-full mt-2 px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors">
+                                Save Logo
+                            </button>
+                        }
+                    </div>
+                    <div class="flex justify-center items-center bg-gray-100 p-2 rounded-lg min-h-[100px]">
+                        @if (logoPreview()) {
+                            <img [src]="logoPreview()" alt="New Logo Preview" class="max-h-20 w-auto">
+                        } @else if (financialService.settings().appLogoUrl) {
+                            <img [src]="financialService.settings().appLogoUrl" alt="Current App Logo" class="max-h-20 w-auto">
+                        } @else {
+                            <p class="text-xs text-gray-500">No custom logo.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+             <!-- QR Code Section -->
+            <div class="border-b md:border-b-0 md:border-r pb-6 md:pb-0 md:pr-8">
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Recharge QR Code</h3>
+                <p class="text-xs text-gray-500 mb-4">For public user wallet top-up.</p>
+                 <div class="grid grid-cols-2 gap-4 items-center">
+                    <div>
+                        <input type="file" (change)="onQrCodeSelected($event)" accept="image/*" #qrCodeUploadInput class="hidden" id="qrCodeUpload">
+                        <button type="button" (click)="qrCodeUploadInput.click()" class="w-full px-4 py-2 bg-gray-200 text-gray-800 text-sm font-semibold rounded-lg hover:bg-gray-300 transition-colors">
+                            Upload QR
+                        </button>
+                         @if (qrCodePreview()) {
+                            <button (click)="saveNewQrCode()" class="w-full mt-2 px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors">
+                                Save QR Code
+                            </button>
+                         }
+                    </div>
+                    <div class="flex justify-center items-center bg-gray-100 p-2 rounded-lg min-h-[100px]">
+                       @if (qrCodePreview()) {
+                            <img [src]="qrCodePreview()" alt="New QR Code Preview" class="max-h-20 w-auto">
+                        } @else if (financialService.settings().rechargeQrCodeUrl) {
+                            <img [src]="financialService.settings().rechargeQrCodeUrl" alt="Current QR Code" class="max-h-20 w-auto">
+                        } @else {
+                            <p class="text-xs text-gray-500">No QR code set.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+            <!-- Signature Section -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Authorized Signature</h3>
+                <p class="text-xs text-gray-500 mb-4">For public user PSY Cards.</p>
+                 <div class="grid grid-cols-2 gap-4 items-center">
+                    <div>
+                        <input type="file" (change)="onSignatureSelected($event)" accept="image/png, image/svg+xml" #signatureUploadInput class="hidden" id="signatureUpload">
+                        <button type="button" (click)="signatureUploadInput.click()" class="w-full px-4 py-2 bg-gray-200 text-gray-800 text-sm font-semibold rounded-lg hover:bg-gray-300 transition-colors">
+                            Upload Signature
+                        </button>
+                         @if (signaturePreview()) {
+                            <button (click)="saveNewSignature()" class="w-full mt-2 px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors">
+                                Save Signature
+                            </button>
+                         }
+                    </div>
+                    <div class="flex justify-center items-center bg-gray-100 p-2 rounded-lg min-h-[100px]">
+                       @if (signaturePreview()) {
+                            <img [src]="signaturePreview()" alt="New Signature Preview" class="max-h-20 w-auto">
+                        } @else if (financialService.settings().authorizedSignatureUrl) {
+                            <img [src]="financialService.settings().authorizedSignatureUrl" alt="Current Signature" class="max-h-20 w-auto">
+                        } @else {
+                            <p class="text-xs text-gray-500">No signature set.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- System Financial Settings -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">System Financial Settings</h2>
+        <form [formGroup]="systemSettingsForm" (ngSubmit)="saveSystemSettings()">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                    <label for="subsidyPercentage" class="block text-sm font-medium text-gray-700">Subsidy Percentage (%)</label>
+                    <input type="number" id="subsidyPercentage" formControlName="subsidyPercentage" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                </div>
+                <div>
+                    <label for="pfPercentage" class="block text-sm font-medium text-gray-700">PF Percentage (%)</label>
+                    <input type="number" id="pfPercentage" formControlName="pfPercentage" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                </div>
+                <div>
+                    <label for="psyCoinBuyRate" class="block text-sm font-medium text-gray-700">PSY Coin Buy Rate (₹)</label>
+                    <input type="number" id="psyCoinBuyRate" formControlName="psyCoinBuyRate" step="0.01" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                </div>
+                <div>
+                    <label for="psyCoinSellRate" class="block text-sm font-medium text-gray-700">PSY Coin Sell Rate (₹)</label>
+                    <input type="number" id="psyCoinSellRate" formControlName="psyCoinSellRate" step="0.01" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button type="submit" [disabled]="systemSettingsForm.invalid" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">Save System Settings</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Pending Requests Section -->
+    <div class="space-y-8">
+        @if (pendingPublicUsers().length > 0 || pendingRechargeRequests().length > 0 || pendingWithdrawalRequests().length > 0) {
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-xl shadow-md space-y-8">
+                <h2 class="text-xl font-bold text-yellow-800">Pending Requests</h2>
+
+                <!-- Pending Public Registrations -->
+                @if (pendingPublicUsers().length > 0) {
+                    <div>
+                        <h3 class="font-semibold text-yellow-800 mb-2">Public User Registrations</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <!-- Table Head -->
+                                <thead class="bg-yellow-100"><tr><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">User</th><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">Registered By</th><th class="px-4 py-2 text-center text-xs font-medium text-yellow-700 uppercase">Action</th></tr></thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @for (user of pendingPublicUsers(); track user.id) {
+                                        <tr>
+                                            <td class="px-4 py-2"><div class="text-sm font-medium text-gray-800">{{ user.name }}</div><div class="text-xs text-gray-500 font-mono">{{ user.id }}</div></td>
+                                            <td class="px-4 py-2 text-sm text-gray-600 font-mono">{{ user.registeredByOfficerId }}</td>
+                                            <td class="px-4 py-2 text-center space-x-2"><button (click)="approvePublicUser(user.id)" class="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700">Approve</button><button (click)="rejectPublicUser(user.id)" class="px-3 py-1 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700">Reject</button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                <!-- Pending Recharge Requests -->
+                @if (pendingRechargeRequests().length > 0) {
+                    <div>
+                        <h3 class="font-semibold text-yellow-800 mb-2">Wallet Recharge Requests</h3>
+                        <div class="overflow-x-auto">
+                           <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-yellow-100"><tr><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">User</th><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">Amount</th><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">Transaction ID</th><th class="px-4 py-2 text-center text-xs font-medium text-yellow-700 uppercase">Action</th></tr></thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @for (req of pendingRechargeRequests(); track req.id) {
+                                        <tr>
+                                            <td class="px-4 py-2"><div class="text-sm font-medium text-gray-800">{{ req.userName }}</div><div class="text-xs text-gray-500 font-mono">{{ req.userId }}</div></td>
+                                            <td class="px-4 py-2 text-sm font-semibold text-gray-800">₹{{ req.amount.toFixed(2) }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600 font-mono">{{ req.transactionId }}</td>
+                                            <td class="px-4 py-2 text-center space-x-2"><button (click)="approveRecharge(req.id)" class="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700">Approve</button><button (click)="rejectRecharge(req.id)" class="px-3 py-1 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700">Reject</button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                
+                <!-- Pending Withdrawal Requests -->
+                @if (pendingWithdrawalRequests().length > 0) {
+                    <div>
+                        <h3 class="font-semibold text-yellow-800 mb-2">Withdrawal Requests</h3>
+                        <div class="overflow-x-auto">
+                           <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-yellow-100"><tr><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">User</th><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">Amount</th><th class="px-4 py-2 text-left text-xs font-medium text-yellow-700 uppercase">From Wallet</th><th class="px-4 py-2 text-center text-xs font-medium text-yellow-700 uppercase">Action</th></tr></thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @for (req of pendingWithdrawalRequests(); track req.id) {
+                                        <tr>
+                                            <td class="px-4 py-2"><div class="text-sm font-medium text-gray-800">{{ req.userName }}</div><div class="text-xs text-gray-500">{{ req.userRole }}</div></td>
+                                            <td class="px-4 py-2 text-sm font-semibold text-gray-800">₹{{ req.amount.toFixed(2) }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ req.walletType }}</td>
+                                            <td class="px-4 py-2 text-center space-x-2"><button (click)="approveWithdrawal(req.id)" class="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700">Approve</button><button (click)="rejectWithdrawal(req.id)" class="px-3 py-1 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700">Reject</button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        }
+    </div>
+
+
+    <!-- User Management -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <div class="flex justify-between items-center mb-4">
+             <h2 class="text-xl font-bold text-gray-800">User Management</h2>
+             <a routerLink="/admin/create-officer" class="px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 transition-colors">
+                Create New Officer
+            </a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User ID</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rank / Status</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @for (user of allUsers(); track user.id) {
+                        <tr>
+                            <td class="px-4 py-2 text-sm text-gray-600 font-mono">{{ user.id }}</td>
+                            <td class="px-4 py-2 text-sm font-medium text-gray-800">{{ user.name }}</td>
+                            <td class="px-4 py-2 text-sm text-gray-600">{{ user.role }}</td>
+                            <td class="px-4 py-2 text-sm text-gray-600">
+                                @if (user.role === 'Officer') {
+                                    <span>Rank {{ user.rank || 'N/A' }}</span>
+                                } @else if (user.role === 'Public') {
+                                    <span [class]="'px-2 inline-flex text-xs leading-5 font-semibold rounded-full ' + (user.status === 'Active' ? 'bg-green-100 text-green-800' : user.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800')">
+                                        {{ user.status || 'N/A' }}
+                                    </span>
+                                } @else {
+                                    <span>N/A</span>
+                                }
+                            </td>
+                            <td class="px-4 py-2 text-center text-sm font-semibold space-x-4">
+                                <button (click)="openWalletModal(user)" class="text-blue-600 hover:text-blue-800">Manage Wallets</button>
+                                <a [routerLink]="['/admin/user', user.id, 'edit']" class="text-rose-600 hover:text-rose-800">Edit Profile</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Order Management -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Order Management</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order ID</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User ID</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tracking Info</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @for (order of allOrders(); track order.id) {
+                        <tr>
+                            <td class="px-4 py-3 text-sm text-gray-600 font-mono">{{ order.id }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600 font-mono">{{ order.userId }}</td>
+                            <td class="px-4 py-3 text-sm font-semibold text-gray-800">₹{{ order.totalAmount.toFixed(2) }}</td>
+                            <td class="px-4 py-3 text-sm">
+                               <span [class]="'px-2 inline-flex text-xs leading-5 font-semibold rounded-full ' + getOrderStatusColor(order.status)">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-sm text-gray-600">
+                                @if(order.trackingId) {
+                                    <span class="font-semibold">{{ order.courierName }}:</span> {{ order.trackingId }}
+                                } @else {
+                                    <span class="text-gray-400">Not Shipped</span>
+                                }
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                <div class="flex items-center justify-center space-x-2">
+                                    <select (change)="onOrderStatusChange(order.id, $event)" [value]="order.status" class="w-28 border-gray-300 rounded-md shadow-sm text-xs p-1">
+                                        @for(status of orderStatuses; track status) {
+                                            <option [value]="status">{{ status }}</option>
+                                        }
+                                    </select>
+                                    <button (click)="openTrackingModal(order)" class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+                                        Add/Edit Tracking
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    } @empty {
+                         <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-gray-500">No orders found in the system yet.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- Shop Management -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800">Fair-Price Shop Management</h2>
+            <button (click)="openAddProductModal()" class="px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700">
+                Add New Product
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @for (product of products(); track product.id) {
+                        <tr>
+                            <td class="px-4 py-3 text-sm font-medium text-gray-800">{{ product.name }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600 max-w-xs truncate">{{ product.description }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">₹{{ product.price.toFixed(2) }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ product.category }}</td>
+                            <td class="px-4 py-3 text-center text-sm font-semibold space-x-4">
+                                <button (click)="openEditProductModal(product)" class="text-rose-600 hover:text-rose-800">Edit</button>
+                                <button (click)="deleteProduct(product.id)" class="text-red-600 hover:text-red-800">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- Rank Management -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800">Officer Rank & Commission Management</h2>
+            <button (click)="addNewRank()" class="px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 transition-colors">
+                Add New Rank
+            </button>
+        </div>
+
+        <!-- Add Rank Form -->
+        @if (showAddRankForm()) {
+            <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
+                <h3 class="font-semibold mb-2">New Rank Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                     <div>
+                        <label class="block text-xs font-medium text-gray-600">Rank Number</label>
+                        <input type="number" [(ngModel)]="newRank().rankNumber" class="mt-1 w-full text-sm p-2 border rounded-md">
+                     </div>
+                     <div>
+                        <label class="block text-xs font-medium text-gray-600">Rank Name</label>
+                        <input type="text" [(ngModel)]="newRank().name" class="mt-1 w-full text-sm p-2 border rounded-md">
+                     </div>
+                     <div>
+                        <label class="block text-xs font-medium text-gray-600">Commission %</label>
+                        <input type="number" [(ngModel)]="newRank().commissionPercentage" class="mt-1 w-full text-sm p-2 border rounded-md">
+                     </div>
+                     <div class="flex items-end space-x-2">
+                         <button (click)="submitNewRank()" class="w-full bg-green-500 text-white text-sm font-semibold py-2 px-3 rounded-lg hover:bg-green-600">Save</button>
+                         <button (click)="showAddRankForm.set(false)" class="w-full bg-gray-200 text-gray-700 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-gray-300">Cancel</button>
+                     </div>
+                </div>
+            </div>
+        }
+
+        <!-- Ranks Table -->
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rank #</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rank Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Commission %</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @for (rank of editableRanks(); track rank.rankNumber) {
+                        <tr>
+                            <td class="px-4 py-2"><input type="number" [(ngModel)]="rank.rankNumber" class="w-16 p-1 border rounded-md text-sm"></td>
+                            <td class="px-4 py-2"><input type="text" [(ngModel)]="rank.name" class="w-full p-1 border rounded-md text-sm"></td>
+                            <td class="px-4 py-2"><input type="number" [(ngModel)]="rank.commissionPercentage" class="w-24 p-1 border rounded-md text-sm"></td>
+                            <td class="px-4 py-2 text-center">
+                                <button (click)="toggleRankStatus(rank.rankNumber)" [class]="'px-3 py-1 text-xs font-semibold rounded-full ' + (rank.isActive ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-red-100 text-red-800 hover:bg-red-200')">
+                                    {{ rank.isActive ? 'Active' : 'Inactive' }}
+                                </button>
+                            </td>
+                            <td class="px-4 py-2 text-center">
+                                <button (click)="deleteRank(rank.rankNumber)" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-4 flex justify-end">
+            <button (click)="saveRanks()" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors">Save All Rank Changes</button>
+        </div>
+    </div>
+    
+     <!-- Bank Management -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800">Bank Details Management</h2>
+            <button (click)="addNewBank()" class="px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 transition-colors">
+                Add New Bank
+            </button>
+        </div>
+        
+        @if (showAddBankForm()) {
+            <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
+                <h3 class="font-semibold mb-2">New Bank Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                     <div class="md:col-span-2">
+                        <label class="block text-xs font-medium text-gray-600">Bank Name</label>
+                        <input type="text" [(ngModel)]="newBank().name" class="mt-1 w-full text-sm p-2 border rounded-md">
+                     </div>
+                     <div>
+                        <label class="block text-xs font-medium text-gray-600">Short Name</label>
+                        <input type="text" [(ngModel)]="newBank().shortName" class="mt-1 w-full text-sm p-2 border rounded-md">
+                     </div>
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600">IFSC Code</label>
+                        <input type="text" [(ngModel)]="newBank().ifscCode" class="mt-1 w-full text-sm p-2 border rounded-md">
+                     </div>
+                </div>
+                 <div class="mt-3 flex justify-end space-x-2">
+                     <button (click)="submitNewBank()" class="bg-green-500 text-white text-sm font-semibold py-2 px-3 rounded-lg hover:bg-green-600">Save Bank</button>
+                     <button (click)="showAddBankForm.set(false)" class="bg-gray-200 text-gray-700 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-gray-300">Cancel</button>
+                 </div>
+            </div>
+        }
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bank Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Short Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">IFSC Code</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                 <tbody class="bg-white divide-y divide-gray-200">
+                    @for (bank of editableBanks(); track bank.id) {
+                        <tr>
+                            <td class="px-4 py-2"><input type="text" [(ngModel)]="bank.name" class="w-full p-1 border rounded-md text-sm"></td>
+                            <td class="px-4 py-2"><input type="text" [(ngModel)]="bank.shortName" class="w-24 p-1 border rounded-md text-sm"></td>
+                            <td class="px-4 py-2"><input type="text" [(ngModel)]="bank.ifscCode" class="w-32 p-1 border rounded-md text-sm"></td>
+                            <td class="px-4 py-2 text-center">
+                                <button (click)="deleteBank(bank.id)" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                 </tbody>
+            </table>
+        </div>
+        <div class="mt-4 flex justify-end">
+            <button (click)="saveBanks()" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors">Save All Bank Changes</button>
+        </div>
+    </div>
+
+    <!-- Transaction Log -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">System Transaction Log</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User ID</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @for(txn of transactions(); track txn.id) {
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{txn.date}}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{txn.userId}}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{txn.description}}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">₹{{txn.amount.toFixed(2)}}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <span [class]="'px-2 inline-flex text-xs leading-5 font-semibold rounded-full ' + getTransactionColor(txn.type)">
+                                    {{txn.type}}
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Wallet Management Modal -->
+@if (isWalletModalOpen() && selectedUserForWallet(); as user) {
+    <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl m-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Manage Wallets for {{user.name}}</h3>
+            <p class="text-sm text-gray-600 mb-4">Current Balances:</p>
+
+            <!-- Current Balances Display -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                @for(wallet of objectKeys(user.wallets); track wallet) {
+                    <div class="bg-gray-100 p-3 rounded-lg">
+                        <p class="text-xs text-gray-500">{{wallet}}</p>
+                        <p class="text-lg font-bold text-gray-800">
+                           {{ wallet !== 'PSY Coin Wallet' ? '₹' : '' }}{{ user.wallets[wallet]?.toFixed(2) }}
+                        </p>
+                    </div>
+                }
+            </div>
+            
+            <hr class="my-4">
+
+            <!-- Adjustment Form -->
+            <form [formGroup]="walletAdjustmentForm" (ngSubmit)="submitWalletAdjustment()">
+                 <h4 class="text-lg font-semibold text-gray-800 mb-4">Make an Adjustment</h4>
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     <div>
+                        <label for="walletType" class="block text-sm font-medium text-gray-700">Wallet</label>
+                        <select id="walletType" formControlName="walletType" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                            @for(wallet of objectKeys(user.wallets); track wallet) {
+                                <option [value]="wallet">{{wallet}}</option>
+                            }
+                        </select>
+                     </div>
+                     <div>
+                        <label for="amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                        <input type="number" id="amount" formControlName="amount" placeholder="e.g., 500 or -100" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                        <p class="text-xs text-gray-500 mt-1">Use a negative value to debit.</p>
+                     </div>
+                     <div class="md:col-span-3">
+                         <label for="notes" class="block text-sm font-medium text-gray-700">Reason / Notes</label>
+                         <input type="text" id="notes" formControlName="notes" placeholder="e.g., Bonus credit, balance correction" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                     </div>
+                 </div>
+                 <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" (click)="closeWalletModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancel</button>
+                    <button type="submit" [disabled]="walletAdjustmentForm.invalid" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">Submit Adjustment</button>
+                 </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- Product Management Modal -->
+@if (isProductModalOpen()) {
+    <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg m-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">{{ isEditingProduct() ? 'Edit Product' : 'Add New Product' }}</h3>
+
+            <form [formGroup]="productForm" (ngSubmit)="submitProduct()" class="space-y-4">
+                <div>
+                    <label for="productName" class="block text-sm font-medium text-gray-700">Product Name</label>
+                    <input type="text" id="productName" formControlName="name" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                </div>
+                <div>
+                    <label for="productDescription" class="block text-sm font-medium text-gray-700">Product Description</label>
+                    <textarea id="productDescription" formControlName="description" rows="3" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm"></textarea>
+                </div>
+                 <div class="grid grid-cols-2 gap-4">
+                     <div>
+                        <label for="productPrice" class="block text-sm font-medium text-gray-700">Price (₹)</label>
+                        <input type="number" id="productPrice" formControlName="price" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                    </div>
+                     <div>
+                        <label for="productCategory" class="block text-sm font-medium text-gray-700">Category</label>
+                        <input type="text" id="productCategory" formControlName="category" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                    </div>
+                 </div>
+                 <div>
+                    <label for="productImage" class="block text-sm font-medium text-gray-700">Image URL</label>
+                    <input type="text" id="productImage" formControlName="imageUrl" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                </div>
+                
+                 <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" (click)="closeProductModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancel</button>
+                    <button type="submit" [disabled]="productForm.invalid" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50">
+                        {{ isEditingProduct() ? 'Save Changes' : 'Add Product' }}
+                    </button>
+                 </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- Order Tracking Modal -->
+@if (isTrackingModalOpen() && selectedOrderForTracking(); as order) {
+  <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg m-4">
+      <h3 class="text-xl font-bold text-gray-800 mb-2">Add/Edit Tracking Information</h3>
+      <p class="text-sm text-gray-600 mb-4">For Order: <span class="font-mono">{{ order.id }}</span></p>
+
+      <form [formGroup]="trackingForm" (ngSubmit)="submitTrackingInfo()" class="space-y-4">
+        <div>
+          <label for="courierName" class="block text-sm font-medium text-gray-700">Courier Service Name</label>
+          <input type="text" id="courierName" formControlName="courierName" placeholder="e.g., Delhivery, Blue Dart" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+        </div>
+        <div>
+          <label for="trackingId" class="block text-sm font-medium text-gray-700">Tracking ID / Number</label>
+          <input type="text" id="trackingId" formControlName="trackingId" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+        </div>
+        <p class="text-xs text-gray-500">Note: Saving this information will automatically update the order status to "Shipped".</p>
+        <div class="mt-6 flex justify-end space-x-3">
+          <button type="button" (click)="closeTrackingModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancel</button>
+          <button type="submit" [disabled]="trackingForm.invalid" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">Save Tracking Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

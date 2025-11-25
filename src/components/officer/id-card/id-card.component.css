@@ -1,0 +1,7 @@
+.id-card-container {
+    background-color: #008000; /* Green background as requested */
+    width: 100%;
+    aspect-ratio: 600 / 400; /* Maintain the specified dimensions */
+    display: flex;
+    flex-direction: column;
+}
